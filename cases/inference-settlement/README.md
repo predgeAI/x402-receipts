@@ -1,6 +1,6 @@
 # Settlement cases for inference receipts
 
-Seven small cases and five sequences for one question: a paid inference call was cut short, so who gets the money? They come out of the [ERC-8510 discussion](https://ethereum-magicians.org/t/erc-8510-inference-receipts/30464).
+Seven small cases and six sequences for one question: a paid inference call was cut short, so who gets the money? They come out of the [ERC-8510 discussion](https://ethereum-magicians.org/t/erc-8510-inference-receipts/30464).
 
 ```bash
 node check.mjs      # Node 20+, no install
@@ -41,9 +41,10 @@ Whatever is still held at the acknowledgement deadline goes back to the payer. T
 | Acknowledges 100, then 40 | 10000, 0 | 0 | 10000 |
 | Acknowledges 40 twice, then silence | 4000, 0 | 6000 at the deadline | 4000 |
 | Acknowledges 40, then 100 at second 60 | 4000, 0 | 6000 at the deadline | 4000 |
+| Acknowledges 40, then 20, then 100 | 4000, 0, 6000 | 0 | 10000 |
 | Acknowledges 40, sends a wrong signature, then 100 | 4000, 0, 6000 | 0 | 10000 |
 
-An acknowledgement at second 60 or later is late. A later one for fewer tokens takes nothing back. The state (`paid`, `refunded`, `held`) has to be kept per payment by whoever moves the money.
+An acknowledgement at second 60 or later is late. The time that counts is when the party that moves the money receives the acknowledgement, by its own clock. The policy should name that party before the call. A later one for fewer tokens takes nothing back. The state (`paid`, `refunded`, `held`) has to be kept per payment by whoever moves the money.
 
 ## What this doesn't settle
 

@@ -50,6 +50,7 @@ const sequences = [
   ["full_then_prefix", "A later acknowledgement for fewer tokens takes nothing back.", [[10, ack("call-pair", 5)], [30, ack("call-pair", 2)]]],
   ["prefix_repeated_then_deadline", "The same 40 twice, then silence until the deadline.", [[10, ack("call-pair", 2)], [20, ack("call-pair", 2)], [60, null]]],
   ["full_after_deadline", "The full acknowledgement arrives exactly at the deadline, so it is late.", [[10, ack("call-pair", 2)], [60, ack("call-pair", 5)], [61, ack("call-pair", 5)]]],
+  ["shorter_prefix_while_open", "A shorter prefix of the same stream arrives while the payment is still open. It moves nothing and keeps the payment open.", [[10, ack("call-pair", 2)], [20, ack("call-pair", 1)], [30, ack("call-pair", 5)]]],
   ["bad_signature_in_between", "A record with a wrong signature moves nothing and does not block the next good one.", [[10, ack("call-pair", 2)], [20, bad], [30, ack("call-pair", 5)]]],
 ].map(([name, note, events]) => {
   let state = open(policy);
