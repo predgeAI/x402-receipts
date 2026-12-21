@@ -1,0 +1,384 @@
+{
+  "policy": {
+    "version": 1,
+    "price": 10000,
+    "tokens": 100,
+    "refund_on": [
+      "provider_error",
+      "timeout"
+    ],
+    "acknowledgement_deadline_s": 60,
+    "unacknowledged_at_deadline": "refund"
+  },
+  "keys": {
+    "issuer": "fcfcfd7470ff2a6600809987279f41f49b17cb95477e9e2d95106ef9a20b8253",
+    "payer": "4ebeff4587476f297c66bf8c72b838c28a620be6089850aeb9a6a1bd4b10d075"
+  },
+  "chunks": [
+    {
+      "tokens": 20,
+      "text": "chunk 1 of the test answer. "
+    },
+    {
+      "tokens": 20,
+      "text": "chunk 2 of the test answer. "
+    },
+    {
+      "tokens": 20,
+      "text": "chunk 3 of the test answer. "
+    },
+    {
+      "tokens": 20,
+      "text": "chunk 4 of the test answer. "
+    },
+    {
+      "tokens": 20,
+      "text": "chunk 5 of the test answer. "
+    }
+  ],
+  "cases": [
+    {
+      "n": 1,
+      "name": "completed",
+      "note": "Not streamed. The issuer reports completed and the payer acknowledges the whole answer.",
+      "receipt": {
+        "payload": {
+          "id": "call-1",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "model": "example-model",
+          "request_sha256": "6d6a85834e785b8458eda1450b1ab1b20542bf811adaef4c9e1efbeadcd1118c",
+          "status": "completed",
+          "tokens_out": 100,
+          "first_token_ms": null,
+          "last_token_ms": 1110,
+          "checkpoints": [
+            {
+              "tokens": 100,
+              "head": "19d2c51bbb6f5743030f96ebc5869c1122c702f3cdf8fbc1bf6217314752a4a4"
+            }
+          ]
+        },
+        "signature": "3d08dedbaca766917bd80bc0208a305e5631539dc8b417aeb5a85df94bdda6d950adf4b0337cfb488047ae5e684aa4f05d175143ab2e2a86d3a8835545069f00"
+      },
+      "ack": {
+        "payload": {
+          "receipt_id": "call-1",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "tokens_received": 100,
+          "head": "19d2c51bbb6f5743030f96ebc5869c1122c702f3cdf8fbc1bf6217314752a4a4"
+        },
+        "signature": "d4ab13b4bfdf5746ecbdf2d54aa843682acfb9f1e57d57e4e20a1c701be514be221d83c06106cab78e68dfd05477394f566b3e0355567151434dbb0f6c479e0d"
+      },
+      "expected": {
+        "delivery": "confirmed_full",
+        "reason": "both_records_agree",
+        "pay": 10000,
+        "hold": 0,
+        "refund": 0,
+        "if_still_unacknowledged_at_deadline": null
+      }
+    },
+    {
+      "n": 2,
+      "name": "provider_error",
+      "note": "The issuer itself reports a failure. No acknowledgement is needed to refund.",
+      "receipt": {
+        "payload": {
+          "id": "call-2",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "model": "example-model",
+          "request_sha256": "dddcb51d4906f9d30b297a0f42c218ea09f7fc444f123ed1b4849ecd9bebd830",
+          "status": "provider_error",
+          "tokens_out": 0,
+          "first_token_ms": null,
+          "last_token_ms": null,
+          "checkpoints": []
+        },
+        "signature": "606888c56227885c8ff2ac80057216b20494efe8ff14c31de64a46ce8f17d93fd8dcd55f97962711613d1bf1ac2bd50261dd2324a15f1527c46365de1108ba02"
+      },
+      "ack": null,
+      "expected": {
+        "delivery": "failed_by_issuer_statement",
+        "reason": "provider_error",
+        "pay": 0,
+        "hold": 0,
+        "refund": 10000,
+        "if_still_unacknowledged_at_deadline": null
+      }
+    },
+    {
+      "n": 3,
+      "name": "truncated",
+      "note": "The issuer reports it stopped at 40 tokens and the payer acknowledges the same 40.",
+      "receipt": {
+        "payload": {
+          "id": "call-3",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "model": "example-model",
+          "request_sha256": "68f6104141ada140af1e3f8403713d67bbe8d24bcfdf966d8662948ecc7a997a",
+          "status": "truncated",
+          "tokens_out": 40,
+          "first_token_ms": 210,
+          "last_token_ms": 570,
+          "checkpoints": [
+            {
+              "tokens": 20,
+              "head": "507e0f8735a68155c548fae0d1f01e8d6e3a63ae2a8ce5fd0b74f26b121853d5"
+            },
+            {
+              "tokens": 40,
+              "head": "3711634814872dd8ca82eb8cbad61b61fca25aa8f87da2fcb718a0d7307fc2f5"
+            }
+          ]
+        },
+        "signature": "403f9c93909cbe8d14bcaf18f23edab52d1faf1c186375d9488237fec13bc60fe47b6e1a62a8f1bb8423afbd176bed850dcc6b4fa59838deb882915b89288807"
+      },
+      "ack": {
+        "payload": {
+          "receipt_id": "call-3",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "tokens_received": 40,
+          "head": "3711634814872dd8ca82eb8cbad61b61fca25aa8f87da2fcb718a0d7307fc2f5"
+        },
+        "signature": "220f56073f8b7e519443a63f7a14183aa48efbd002d81cd0a4525c69c2fe6d3139f87eea1410b68b633c2913f7a5cd77ecaf6d2f2aaa48bb86df94db882c360b"
+      },
+      "expected": {
+        "delivery": "confirmed_partial",
+        "reason": "both_records_agree",
+        "pay": 4000,
+        "hold": 0,
+        "refund": 6000,
+        "if_still_unacknowledged_at_deadline": null
+      }
+    },
+    {
+      "n": 4,
+      "name": "pair_a_full",
+      "note": "Same issuer receipt as cases 5, 6 and 7. The payer acknowledges all 100 tokens.",
+      "receipt": {
+        "payload": {
+          "id": "call-pair",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "model": "example-model",
+          "request_sha256": "ce22b930c988b1504bd1728a5f7daa3e071ec9d169b8d5a404aeca04b9383699",
+          "status": "completed",
+          "tokens_out": 100,
+          "first_token_ms": 210,
+          "last_token_ms": 1110,
+          "checkpoints": [
+            {
+              "tokens": 20,
+              "head": "507e0f8735a68155c548fae0d1f01e8d6e3a63ae2a8ce5fd0b74f26b121853d5"
+            },
+            {
+              "tokens": 40,
+              "head": "3711634814872dd8ca82eb8cbad61b61fca25aa8f87da2fcb718a0d7307fc2f5"
+            },
+            {
+              "tokens": 60,
+              "head": "a5f458d02c97654623e99155f3654fa138b8e82f2828a3dcf6ef26b737dddc12"
+            },
+            {
+              "tokens": 80,
+              "head": "983acb22b5452f5773e099a72657faa70f94cfb1266a1d4e644df7ed099489a7"
+            },
+            {
+              "tokens": 100,
+              "head": "9b7941461fae5082f2d2a777bb482e9e41adf0e16ad4230d954dd132a73c36f7"
+            }
+          ]
+        },
+        "signature": "ae37484646f09190beb3b175a1b51cfce079c53607fd578d2925068f923baaf420b73cfe8054164122604d3f2e5c9f618d558fce03934bd7ec16a80070bf6209"
+      },
+      "ack": {
+        "payload": {
+          "receipt_id": "call-pair",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "tokens_received": 100,
+          "head": "9b7941461fae5082f2d2a777bb482e9e41adf0e16ad4230d954dd132a73c36f7"
+        },
+        "signature": "6d5e1d955e8385d7e3409a8b47347be5ca25d994c0a5158cbf739e71aef518f4832d12dc706564ecea618a8293fce9c4332bb78e973c4338819eaacc664d2b0c"
+      },
+      "expected": {
+        "delivery": "confirmed_full",
+        "reason": "both_records_agree",
+        "pay": 10000,
+        "hold": 0,
+        "refund": 0,
+        "if_still_unacknowledged_at_deadline": null
+      }
+    },
+    {
+      "n": 5,
+      "name": "pair_b_prefix",
+      "note": "Same issuer receipt. The payer acknowledges 40. That proves a prefix arrived, not that delivery stopped there.",
+      "receipt": {
+        "payload": {
+          "id": "call-pair",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "model": "example-model",
+          "request_sha256": "ce22b930c988b1504bd1728a5f7daa3e071ec9d169b8d5a404aeca04b9383699",
+          "status": "completed",
+          "tokens_out": 100,
+          "first_token_ms": 210,
+          "last_token_ms": 1110,
+          "checkpoints": [
+            {
+              "tokens": 20,
+              "head": "507e0f8735a68155c548fae0d1f01e8d6e3a63ae2a8ce5fd0b74f26b121853d5"
+            },
+            {
+              "tokens": 40,
+              "head": "3711634814872dd8ca82eb8cbad61b61fca25aa8f87da2fcb718a0d7307fc2f5"
+            },
+            {
+              "tokens": 60,
+              "head": "a5f458d02c97654623e99155f3654fa138b8e82f2828a3dcf6ef26b737dddc12"
+            },
+            {
+              "tokens": 80,
+              "head": "983acb22b5452f5773e099a72657faa70f94cfb1266a1d4e644df7ed099489a7"
+            },
+            {
+              "tokens": 100,
+              "head": "9b7941461fae5082f2d2a777bb482e9e41adf0e16ad4230d954dd132a73c36f7"
+            }
+          ]
+        },
+        "signature": "ae37484646f09190beb3b175a1b51cfce079c53607fd578d2925068f923baaf420b73cfe8054164122604d3f2e5c9f618d558fce03934bd7ec16a80070bf6209"
+      },
+      "ack": {
+        "payload": {
+          "receipt_id": "call-pair",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "tokens_received": 40,
+          "head": "3711634814872dd8ca82eb8cbad61b61fca25aa8f87da2fcb718a0d7307fc2f5"
+        },
+        "signature": "f029b9b62ecc094607cd5ed0ede2f51bab412a47f074f92d0c1f6706f0b988ef764a66fe6a092bae9130296889434f83bb03c33b238f993b6c180f11a8f8fc0a"
+      },
+      "expected": {
+        "delivery": "acknowledged_prefix",
+        "reason": "delivery_beyond_prefix_unknown",
+        "pay": 4000,
+        "hold": 6000,
+        "refund": 0,
+        "if_still_unacknowledged_at_deadline": {
+          "pay": 4000,
+          "refund": 6000
+        }
+      }
+    },
+    {
+      "n": 6,
+      "name": "pair_no_acknowledgement",
+      "note": "Same issuer receipt and no acknowledgement at all. Nothing about delivery is established.",
+      "receipt": {
+        "payload": {
+          "id": "call-pair",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "model": "example-model",
+          "request_sha256": "ce22b930c988b1504bd1728a5f7daa3e071ec9d169b8d5a404aeca04b9383699",
+          "status": "completed",
+          "tokens_out": 100,
+          "first_token_ms": 210,
+          "last_token_ms": 1110,
+          "checkpoints": [
+            {
+              "tokens": 20,
+              "head": "507e0f8735a68155c548fae0d1f01e8d6e3a63ae2a8ce5fd0b74f26b121853d5"
+            },
+            {
+              "tokens": 40,
+              "head": "3711634814872dd8ca82eb8cbad61b61fca25aa8f87da2fcb718a0d7307fc2f5"
+            },
+            {
+              "tokens": 60,
+              "head": "a5f458d02c97654623e99155f3654fa138b8e82f2828a3dcf6ef26b737dddc12"
+            },
+            {
+              "tokens": 80,
+              "head": "983acb22b5452f5773e099a72657faa70f94cfb1266a1d4e644df7ed099489a7"
+            },
+            {
+              "tokens": 100,
+              "head": "9b7941461fae5082f2d2a777bb482e9e41adf0e16ad4230d954dd132a73c36f7"
+            }
+          ]
+        },
+        "signature": "ae37484646f09190beb3b175a1b51cfce079c53607fd578d2925068f923baaf420b73cfe8054164122604d3f2e5c9f618d558fce03934bd7ec16a80070bf6209"
+      },
+      "ack": null,
+      "expected": {
+        "delivery": "not_established",
+        "reason": "no_acknowledgement",
+        "pay": 0,
+        "hold": 10000,
+        "refund": 0,
+        "if_still_unacknowledged_at_deadline": {
+          "pay": 0,
+          "refund": 10000
+        }
+      }
+    },
+    {
+      "n": 7,
+      "name": "pair_records_disagree",
+      "note": "Same issuer receipt. The payer's running hash at 40 tokens does not match the issuer's.",
+      "receipt": {
+        "payload": {
+          "id": "call-pair",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "model": "example-model",
+          "request_sha256": "ce22b930c988b1504bd1728a5f7daa3e071ec9d169b8d5a404aeca04b9383699",
+          "status": "completed",
+          "tokens_out": 100,
+          "first_token_ms": 210,
+          "last_token_ms": 1110,
+          "checkpoints": [
+            {
+              "tokens": 20,
+              "head": "507e0f8735a68155c548fae0d1f01e8d6e3a63ae2a8ce5fd0b74f26b121853d5"
+            },
+            {
+              "tokens": 40,
+              "head": "3711634814872dd8ca82eb8cbad61b61fca25aa8f87da2fcb718a0d7307fc2f5"
+            },
+            {
+              "tokens": 60,
+              "head": "a5f458d02c97654623e99155f3654fa138b8e82f2828a3dcf6ef26b737dddc12"
+            },
+            {
+              "tokens": 80,
+              "head": "983acb22b5452f5773e099a72657faa70f94cfb1266a1d4e644df7ed099489a7"
+            },
+            {
+              "tokens": 100,
+              "head": "9b7941461fae5082f2d2a777bb482e9e41adf0e16ad4230d954dd132a73c36f7"
+            }
+          ]
+        },
+        "signature": "ae37484646f09190beb3b175a1b51cfce079c53607fd578d2925068f923baaf420b73cfe8054164122604d3f2e5c9f618d558fce03934bd7ec16a80070bf6209"
+      },
+      "ack": {
+        "payload": {
+          "receipt_id": "call-pair",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "tokens_received": 40,
+          "head": "f41f3fa625ff120ddca7ef456bf66371ecea23c129f4e4c32367101edb516cf8"
+        },
+        "signature": "1c14651bbd04ba6cf83b10cd40b664fd7f0b6f57330bac29d5043926d269286eef300afe0dadc8fbc395ce2d0bfcfe510d4bcac54edf5b23884f281308c34508"
+      },
+      "expected": {
+        "delivery": "not_established",
+        "reason": "records_disagree",
+        "pay": 0,
+        "hold": 10000,
+        "refund": 0,
+        "if_still_unacknowledged_at_deadline": {
+          "pay": 0,
+          "refund": 10000
+        }
+      }
+    }
+  ]
+}

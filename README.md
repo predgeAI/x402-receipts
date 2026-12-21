@@ -22,6 +22,8 @@ The response carries `verdict` (`delivered` / `not_delivered` / `inconclusive`),
 
 No key? Pay per call over x402 instead: the same request without `x-predge-key` answers 402 with the price ($0.05), payable in USDC by any x402 client.
 
+New: [seven settlement cases for paid inference calls](cases/inference-settlement/), covering who gets paid when a stream is cut short.
+
 ## Why receipts matter
 
 x402 settles a payment, but the payer is usually left with an HTTP 200 and the gateway's word that it happened. A signed receipt changes this: the recipient (or an auditor, accountant, or another agent) can verify who paid whom, how much, for what resource, and where it settled, using only the issuer's public key. No call to the gateway, no trust in the gateway's logs at audit time, and any edit to the stored file is detected. Receipts use CAIP identifiers so the same format covers EVM chains and Canton (see the [Canton profile](docs/canton-profile.md)).
