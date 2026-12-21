@@ -44,6 +44,7 @@ const moves = {
   full_then_prefix: [[10000, 0], [0, 0]],
   prefix_repeated_then_deadline: [[4000, 0], [0, 0], [0, 6000]],
   full_after_deadline: [[4000, 0], [0, 6000], [0, 0]],
+  shorter_prefix_while_open: [[4000, 0], [0, 0], [6000, 0]],
   bad_signature_in_between: [[4000, 0], [0, 0], [6000, 0]],
 };
 const seq = JSON.parse(fs.readFileSync(new URL("./sequences.json", import.meta.url), "utf8"));

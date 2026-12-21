@@ -425,6 +425,116 @@
       ]
     },
     {
+      "name": "shorter_prefix_while_open",
+      "note": "A shorter prefix of the same stream arrives while the payment is still open. It moves nothing and keeps the payment open.",
+      "receipt": {
+        "payload": {
+          "id": "call-pair",
+          "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+          "model": "example-model",
+          "request_sha256": "ce22b930c988b1504bd1728a5f7daa3e071ec9d169b8d5a404aeca04b9383699",
+          "status": "completed",
+          "tokens_out": 100,
+          "first_token_ms": 210,
+          "last_token_ms": 1110,
+          "checkpoints": [
+            {
+              "tokens": 20,
+              "head": "507e0f8735a68155c548fae0d1f01e8d6e3a63ae2a8ce5fd0b74f26b121853d5"
+            },
+            {
+              "tokens": 40,
+              "head": "3711634814872dd8ca82eb8cbad61b61fca25aa8f87da2fcb718a0d7307fc2f5"
+            },
+            {
+              "tokens": 60,
+              "head": "a5f458d02c97654623e99155f3654fa138b8e82f2828a3dcf6ef26b737dddc12"
+            },
+            {
+              "tokens": 80,
+              "head": "983acb22b5452f5773e099a72657faa70f94cfb1266a1d4e644df7ed099489a7"
+            },
+            {
+              "tokens": 100,
+              "head": "9b7941461fae5082f2d2a777bb482e9e41adf0e16ad4230d954dd132a73c36f7"
+            }
+          ]
+        },
+        "signature": "ae37484646f09190beb3b175a1b51cfce079c53607fd578d2925068f923baaf420b73cfe8054164122604d3f2e5c9f618d558fce03934bd7ec16a80070bf6209"
+      },
+      "events": [
+        {
+          "at": 10,
+          "ack": {
+            "payload": {
+              "receipt_id": "call-pair",
+              "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+              "tokens_received": 40,
+              "head": "3711634814872dd8ca82eb8cbad61b61fca25aa8f87da2fcb718a0d7307fc2f5"
+            },
+            "signature": "f029b9b62ecc094607cd5ed0ede2f51bab412a47f074f92d0c1f6706f0b988ef764a66fe6a092bae9130296889434f83bb03c33b238f993b6c180f11a8f8fc0a"
+          },
+          "expected": {
+            "reason": "delivery_beyond_prefix_unknown",
+            "release": 4000,
+            "refund": 0,
+            "state": {
+              "paid": 4000,
+              "refunded": 0,
+              "held": 6000,
+              "closed": false
+            }
+          }
+        },
+        {
+          "at": 20,
+          "ack": {
+            "payload": {
+              "receipt_id": "call-pair",
+              "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+              "tokens_received": 20,
+              "head": "507e0f8735a68155c548fae0d1f01e8d6e3a63ae2a8ce5fd0b74f26b121853d5"
+            },
+            "signature": "8935902c213a38426a5466cd80b71503fa994a9bcd7e87ac52c5e299ede334a90404461266e3e3d5a16a7b8ebe3fd6cc9e96dfa807d41c1ace35da6f2037100b"
+          },
+          "expected": {
+            "reason": "nothing_new",
+            "release": 0,
+            "refund": 0,
+            "state": {
+              "paid": 4000,
+              "refunded": 0,
+              "held": 6000,
+              "closed": false
+            }
+          }
+        },
+        {
+          "at": 30,
+          "ack": {
+            "payload": {
+              "receipt_id": "call-pair",
+              "policy_sha256": "416c330771458952e967a046717f4211befdd1a1f703231a043a7802f610ade6",
+              "tokens_received": 100,
+              "head": "9b7941461fae5082f2d2a777bb482e9e41adf0e16ad4230d954dd132a73c36f7"
+            },
+            "signature": "6d5e1d955e8385d7e3409a8b47347be5ca25d994c0a5158cbf739e71aef518f4832d12dc706564ecea618a8293fce9c4332bb78e973c4338819eaacc664d2b0c"
+          },
+          "expected": {
+            "reason": "both_records_agree",
+            "release": 6000,
+            "refund": 0,
+            "state": {
+              "paid": 10000,
+              "refunded": 0,
+              "held": 0,
+              "closed": true
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "bad_signature_in_between",
       "note": "A record with a wrong signature moves nothing and does not block the next good one.",
       "receipt": {
