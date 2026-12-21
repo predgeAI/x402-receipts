@@ -56,3 +56,26 @@ export function settle({ policy, receipt, ack }, keys) {
   if (r.status === "truncated") return out("confirmed_partial", "both_records_agree", earned);
   return out("confirmed_full", "both_records_agree", policy.price);
 }
+
+/**
+ * One payment over time. Several acknowledgements may arrive for the same receipt, and each one is
+ * settled by settle() above. This function only decides what is still left to move.
+ * Times are seconds after the receipt was issued. An event at or after the deadline is late.
+ */
+export function open(policy) {
+  return { paid: 0, refunded: 0, held: policy.price, closed: false };
+}
+export function step(state, event, context, keys) {
+  const { policy, receipt } = context;
+  const nothing = (reason) => ({ reason, release: 0, refund: 0, state });
+  const move = (reason, release, refund) => {
+    const next = { paid: state.paid + release, refunded: state.refunded + refund, held: state.held - release - refund };
+    return { reason, release, refund, state: { ...next, closed: next.held === 0 } };
+  };
+  if (state.closed) return nothing("already_closed");
+  if (event.at >= policy.acknowledgement_deadline_s) return move("deadline_passed", 0, state.held);
+
+  const s = settle({ policy, receipt, ack: event.ack }, keys);
+  if (s.pay < state.paid || (s.pay === state.paid && s.refund === 0)) return nothing(s.pay ? "nothing_new" : s.reason);
+  return move(s.reason, s.pay - state.paid, s.refund);
+}

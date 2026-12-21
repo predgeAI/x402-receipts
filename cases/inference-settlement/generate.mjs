@@ -1,6 +1,6 @@
 // Writes cases.json. The keys come from public labels, so anyone can regenerate the file. Test keys only.
 import fs from "node:fs";
-import { canonical, keyFromLabel, runningHash, settle, sha256, sign } from "./lib.mjs";
+import { canonical, keyFromLabel, open, runningHash, settle, sha256, sign, step } from "./lib.mjs";
 
 const issuer = keyFromLabel("inference-settlement-cases test issuer");
 const payer = keyFromLabel("inference-settlement-cases test payer");
@@ -42,3 +42,17 @@ const list = [
 ];
 const cases = list.map(([name, note, r, a], i) => ({ n: i + 1, name, note, receipt: r, ack: a, expected: settle({ policy, receipt: r, ack: a }, keys) }));
 fs.writeFileSync(new URL("./cases.json", import.meta.url), JSON.stringify({ policy, keys, chunks, cases }, null, 2) + "\n");
+
+// The same payment over time: [seconds after the receipt, acknowledgement or null].
+const bad = ack("call-pair", 5); bad.signature = ack("call-pair", 2).signature;
+const sequences = [
+  ["prefix_then_full", "The payer acknowledges 40, then all 100, then sends the last one again.", [[10, ack("call-pair", 2)], [30, ack("call-pair", 5)], [40, ack("call-pair", 5)]]],
+  ["full_then_prefix", "A later acknowledgement for fewer tokens takes nothing back.", [[10, ack("call-pair", 5)], [30, ack("call-pair", 2)]]],
+  ["prefix_repeated_then_deadline", "The same 40 twice, then silence until the deadline.", [[10, ack("call-pair", 2)], [20, ack("call-pair", 2)], [60, null]]],
+  ["full_after_deadline", "The full acknowledgement arrives exactly at the deadline, so it is late.", [[10, ack("call-pair", 2)], [60, ack("call-pair", 5)], [61, ack("call-pair", 5)]]],
+  ["bad_signature_in_between", "A record with a wrong signature moves nothing and does not block the next good one.", [[10, ack("call-pair", 2)], [20, bad], [30, ack("call-pair", 5)]]],
+].map(([name, note, events]) => {
+  let state = open(policy);
+  return { name, note, receipt: paired, events: events.map(([at, a]) => { const r = step(state, { at, ack: a }, { policy, receipt: paired }, keys); state = r.state; return { at, ack: a, expected: r }; }) };
+});
+fs.writeFileSync(new URL("./sequences.json", import.meta.url), JSON.stringify({ policy, keys, sequences }, null, 2) + "\n");

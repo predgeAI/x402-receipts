@@ -1,7 +1,7 @@
 // Recomputes every case from cases.json: node check.mjs
 import fs from "node:fs";
 import assert from "node:assert/strict";
-import { canonical, runningHash, settle, sha256 } from "./lib.mjs";
+import { canonical, open, runningHash, settle, sha256, step } from "./lib.mjs";
 
 const { policy, keys, chunks, cases } = JSON.parse(fs.readFileSync(new URL("./cases.json", import.meta.url), "utf8"));
 const by = Object.fromEntries(cases.map((c) => [c.name, c]));
@@ -37,3 +37,29 @@ assert.equal(edit(by.completed, (x) => { x.ack = by.pair_a_full.ack; }).reason, 
 const other = { ...policy, price: 1 };
 assert.equal(settle({ policy: other, receipt: by.completed.receipt, ack: by.completed.ack }, keys).reason, "receipt_names_another_policy");
 console.log("all cases hold, paired receipts are identical, edited records are refused");
+
+// One payment, several events. [release, refund] per event, written out by hand.
+const moves = {
+  prefix_then_full: [[4000, 0], [6000, 0], [0, 0]],
+  full_then_prefix: [[10000, 0], [0, 0]],
+  prefix_repeated_then_deadline: [[4000, 0], [0, 0], [0, 6000]],
+  full_after_deadline: [[4000, 0], [0, 6000], [0, 0]],
+  bad_signature_in_between: [[4000, 0], [0, 0], [6000, 0]],
+};
+const seq = JSON.parse(fs.readFileSync(new URL("./sequences.json", import.meta.url), "utf8"));
+assert.deepEqual(seq.policy, policy);
+assert.deepEqual(seq.sequences.map((s) => s.name), Object.keys(moves));
+for (const s of seq.sequences) {
+  assert.deepEqual(s.receipt, by.pair_a_full.receipt, "sequences use the paired receipt");
+  let state = open(policy);
+  s.events.forEach((e, i) => {
+    const got = step(state, e, { policy, receipt: s.receipt }, keys);
+    assert.deepEqual(got, e.expected, `${s.name} ${i}`);
+    assert.deepEqual([got.release, got.refund], moves[s.name][i], `${s.name} ${i}`);
+    state = got.state;
+    assert.equal(state.paid + state.refunded + state.held, policy.price);
+  });
+  assert.equal(state.closed, true, s.name);
+  console.log(`${s.name.padEnd(30)} paid ${String(state.paid).padStart(5)}  refunded ${String(state.refunded).padStart(5)}`);
+}
+console.log("all sequences hold, nothing is released twice");
